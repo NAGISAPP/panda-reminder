@@ -1,0 +1,31 @@
+name: PANDA自律监督工人
+
+on:
+  # 每30分钟触发一次（非整点，减少GitHub调度延迟）
+  # UTC时间：北京8:00=UTC0:00, 北京23:30=UTC15:30
+  # 覆盖北京时间 7:31~23:31（UTC 23:31~15:31）
+  # 第一条提醒8:00，最后一条23:30，此范围完全覆盖
+  schedule:
+    - cron: '1,31 23 * * 0-4'   # UTC 23:01,23:31 = 北京 7:01,7:31 (周一~五)
+    - cron: '1,31 0-7 * * 1-5'  # UTC 0:01~7:31   = 北京 8:01~15:31 (周一~五)
+    - cron: '1,31 8-15 * * 1-5' # UTC 8:01~15:31  = 北京 16:01~23:31 (周一~五)
+    - cron: '1,31 0-7 * * 6'    # UTC 0:01~7:31   = 北京 8:01~15:31 (周六)
+    - cron: '1,31 8-15 * * 6'   # UTC 8:01~15:31  = 北京 16:01~23:31 (周六)
+    - cron: '1,31 1-7 * * 0'    # UTC 1:01~7:31   = 北京 9:01~15:31 (周日)
+    - cron: '1,31 8-15 * * 0'   # UTC 8:01~15:31  = 北京 16:01~23:31 (周日)
+  
+  # 支持手动触发测试
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 检查并发送提醒
+        run: python smart_reminder.py
