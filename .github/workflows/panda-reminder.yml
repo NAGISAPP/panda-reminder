@@ -16,6 +16,15 @@ on:
   
   # 支持手动触发测试
   workflow_dispatch:
+    inputs:
+      test_mode:
+        description: '测试模式（发送测试消息）'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
 
 jobs:
   remind:
@@ -29,3 +38,5 @@ jobs:
 
       - name: 检查并发送提醒
         run: python smart_reminder.py
+        env:
+          TEST_MODE: ${{ github.event.inputs.test_mode || 'false' }}

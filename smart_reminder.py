@@ -69,12 +69,21 @@ def send_text(content):
 
 
 def main():
+    import os
+    # 测试模式：设置环境变量 TEST_MODE=1 可强制发送一条测试消息
+    test_mode = os.environ.get("TEST_MODE", "0") == "1"
+
     now = datetime.now(CST)
     current_h = now.hour
     current_m = now.minute
     current_wd = now.weekday()  # 0=周一 ... 6=周日
 
     print(f"当前北京时间: {now.strftime('%Y-%m-%d %H:%M')} 星期{['一','二','三','四','五','六','日'][current_wd]}")
+
+    if test_mode:
+        print("[TEST] 测试模式：发送测试消息")
+        send_text("🔔 PANDA自律监督工人测试消息！如果你看到这条，说明云端推送已正常运行！")
+        return
 
     matched = False
     for hour, minute, weekdays, msg in REMINDERS:
